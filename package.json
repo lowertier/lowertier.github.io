@@ -1,0 +1,12 @@
+{
+  "name": "lowertier-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "scripts/sync-docs.sh"
+  },
+  "devDependencies": {
+    "marked": "15.0.12"
+  }
+}

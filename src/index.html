@@ -1,0 +1,163 @@
+<main id="main">
+<section class="hero" aria-labelledby="title">
+  <h1 id="title" class="huge">lowertier</h1>
+  <div class="lede">
+    <p class="claim">One private network for machines behind any NAT. They find each other through public BitTorrent trackers, with no server of yours and no fixed address.</p>
+    <div class="install">
+      <p class="install-label">Linux, as a service</p>
+      <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/lowertier/lowerTier/main/script/install.sh | sudo bash -s -- install</code><button type="button" class="copy" data-copy="install-cmd">Copy</button></div>
+      <p class="install-label">macOS, Windows, and other Linux builds: <a href="https://github.com/lowertier/lowerTier/releases" rel="noopener">releases</a></p>
+    </div>
+  </div>
+
+  <figure class="trace" aria-labelledby="trace-caption">
+    <svg class="trace-svg" viewBox="0 0 1180 272" role="img" aria-labelledby="trace-title">
+      <title id="trace-title">Timeline: a cloud VM behind NAT announces to public trackers; 54 seconds later a Mac behind a symmetric NAT starts, gets the VM's address from a tracker, and holds an authenticated direct QUIC link 1.1 seconds after starting.</title>
+      <g class="lanes">
+        <text x="0" y="60" class="lane-name">cloud VM</text><text x="0" y="79" class="lane-sub">behind NAT</text>
+        <text x="0" y="144" class="lane-name">trackers</text><text x="0" y="163" class="lane-sub">public, BitTorrent</text>
+        <text x="0" y="228" class="lane-name">Mac</text><text x="0" y="247" class="lane-sub">symmetric NAT</text>
+        <path class="lane" d="M190 64H560M620 64H1160M190 148H560M620 148H1160M190 232H560M620 232H1160"/>
+        <path class="break" d="M572 44l8 7-8 7 8 7-8 7 8 7-8 5 M600 44l8 7-8 7 8 7-8 7 8 7-8 5 M572 128l8 7-8 7 8 7-8 7 8 7-8 5 M600 128l8 7-8 7 8 7-8 7 8 7-8 5 M572 212l8 7-8 7 8 7-8 7 8 7-8 5 M600 212l8 7-8 7 8 7-8 7 8 7-8 5"/>
+      </g>
+      <g class="axis">
+        <text x="190" y="18" class="t" text-anchor="middle">0 s</text>
+        <text x="477" y="18" class="t" text-anchor="middle">6.2 s</text>
+        <text x="727" y="18" class="t" text-anchor="middle">54.0 s</text>
+        <text x="928" y="18" class="t" text-anchor="middle">55.2 s</text>
+      </g>
+      <g class="events">
+        <circle class="node" cx="190" cy="64" r="6"/>
+        <path class="arrow" d="M232 64V138"/><path class="head" d="M226 130l6 9 6-9"/>
+        <text x="244" y="106" class="ev">announce</text>
+        <path class="arrow" d="M477 64V138"/><path class="head" d="M471 130l6 9 6-9"/>
+        <text x="465" y="98" class="ev" text-anchor="end">public address found,</text><text x="465" y="116" class="ev" text-anchor="end">announce again</text>
+        <path class="quiet-line" d="M492 64H556"/>
+        <text x="626" y="46" class="ev dim">quiet: next announce in 28 to 63 min</text>
+        <circle class="node" cx="727" cy="232" r="6"/>
+        <text x="727" y="264" class="ev" text-anchor="middle">Mac starts</text>
+        <path class="arrow" d="M866 232V158"/><path class="head" d="M860 166l6-9 6 9"/>
+        <path class="reply" d="M884 158V222"/><path class="reply-head" d="M878 214l6 9 6-9"/>
+        <text x="854" y="186" class="ev" text-anchor="end">announce; the tracker</text><text x="854" y="204" class="ev" text-anchor="end">returns the VM</text>
+        <path class="link" d="M928 232V172M928 124V64"/><path class="link-head" d="M922 72l6-9 6 9"/>
+        <path class="up" d="M928 166V130" stroke-dasharray="0.5 7"/>
+        <rect class="joined" x="932" y="60" width="228" height="8" rx="4"/>
+        <rect class="joined" x="932" y="228" width="228" height="8" rx="4"/>
+        <text x="944" y="96" class="ev strong">direct QUIC link,</text><text x="944" y="114" class="ev strong">authenticated</text>
+        <text x="944" y="264" class="ev">then HTTP/2 and WSS links</text>
+        <circle class="pulse" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M232 64V138" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.05;0.15;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.05;0.06;0.15;0.16;1"/></circle>
+        <circle class="pulse" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M866 232V158" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.35;0.45;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.35;0.36;0.45;0.46;1"/></circle>
+        <circle class="pulse dim" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M884 158V222" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.57;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.48;0.57;0.58;1"/></circle>
+        <circle class="pulse hot" r="5" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M928 232V64" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6;0.75;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6;0.61;0.75;0.76;1"/></circle>
+      </g>
+    </svg>
+    <ol class="trace-list">
+      <li><span class="t">0 s</span> A cloud VM behind NAT starts and announces to the trackers.</li>
+      <li><span class="t">6.2 s</span> It finds its public address and announces again. Its next announce is 28 to 63 minutes away.</li>
+      <li><span class="t">54.0 s</span> A Mac behind a symmetric NAT starts. Its announce returns the VM's address.</li>
+      <li><span class="t">55.2 s</span> The Mac holds an authenticated, direct QUIC link to the VM. HTTP/2 and WSS links follow.</li>
+    </ol>
+    <figcaption id="trace-caption">A real run on 2026-11-13, release 0.01, from the two nodes' logs. Neither machine was told the other's address, and no ports were forwarded. <a href="docs/nat-traversal.html#measured">More runs</a></figcaption>
+  </figure>
+</section>
+
+<section class="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title" class="display">Name, secret, trackers</h2>
+  <div class="setup-grid">
+    <div>
+      <p>Every machine gets the same network name, the same secret, and a few trackers. Nothing else: no address of another machine, no account, no control server.</p>
+<pre class="code"><code>lowertier init office.toml --network office --ipv4 10.44.0.1/24
+cat &gt;&gt; office.toml &lt;&lt;'EOF'
+
+[discovery]
+trackers = [
+  "udp://tracker.opentrackr.org:1337/announce",
+  "http://tracker.opentrackr.org:1337/announce",
+  "https://tracker.nekomi.cn:443/announce",
+]
+EOF
+sudo lowertier run -c office.toml</code></pre>
+      <p class="small">On the next machine, use <code>10.44.0.2/24</code> and the first machine's <code>office.secret</code>. <a href="docs/getting-started.html">Getting started</a></p>
+    </div>
+    <div>
+      <p>The trackers only see a hash of the network and the members' public addresses. Each connection must prove the secret in a Noise handshake before it carries anything.</p>
+<pre class="code out"><code><span class="c">$ sudo lowertier peers</span>
+PEER     ADDRESS        VIA      TRANSPORT       RTT
+node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
+      <p class="small">Members that connect share what they know, punch more direct paths, and relay for each other when two NATs refuse a direct one.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wire" aria-labelledby="wire-title">
+  <h2 id="wire-title" class="display">What crosses the wire</h2>
+  <p class="wire-intro">Linux and FreeBSD nodes carry whole Ethernet frames: ARP, VLAN tags, multicast, any EtherType. Here is one frame on QUIC.</p>
+  <div class="seg" role="group" aria-label="Link type">
+    <button type="button" aria-pressed="true" data-mode="direct">Direct link</button>
+    <button type="button" aria-pressed="false" data-mode="relayed">Through a relay</button>
+  </div>
+  <div class="packet" data-mode="direct">
+    <div class="field outer" style="--w:8"><b>UDP</b><span>8 bytes</span></div>
+    <div class="field outer" style="--w:12"><b>QUIC header</b><span>flags, connection ID, packet number</span></div>
+    <div class="field outer" style="--w:9"><b>Datagram</b><span>QUIC frame type</span></div>
+    <div class="field outer" style="--w:8"><b>HTTP/3</b><span>stream, context</span></div>
+    <div class="field ours" style="--w:16"><b>lowertier header</b><span>16 bytes</span></div>
+    <div class="field frame" style="--w:26"><b>Ethernet frame</b><span>14-byte header + payload, unchanged</span></div>
+    <div class="field seal" style="--w:12"><b>session seal</b><span>16-byte tag, 12-byte nonce</span></div>
+    <div class="field outer" style="--w:8"><b>QUIC tag</b><span>16 bytes</span></div>
+  </div>
+  <p class="wire-note" data-for="direct">Between neighbors, QUIC's TLS 1.3 encryption covers everything after the QUIC header, and the Noise handshake is bound to that TLS session. Nothing is encrypted twice.</p>
+  <p class="wire-note" data-for="relayed" hidden>Across a relay, the sender also seals the frame for its final destination. The relay reads the 16-byte header, picks the next hop, and forwards the frame without opening it.</p>
+
+  <div class="bytes" aria-label="The lowertier header, example bytes">
+    <div class="b" style="--n:4"><code>84 82 9e 77</code><span>from peer 2006876804</span></div>
+    <div class="b" style="--n:4"><code>83 32 03 7e</code><span>to peer 2114138755</span></div>
+    <div class="b" style="--n:1"><code>16</code><span>type: Ethernet</span></div>
+    <div class="b" style="--n:1"><code class="flag">00</code><span>flags</span></div>
+    <div class="b" style="--n:1"><code>01</code><span>hops</span></div>
+    <div class="b" style="--n:1"><code>85</code><span>flow</span></div>
+    <div class="b" style="--n:4"><code>76 00 00 00</code><span>length 118</span></div>
+  </div>
+  <p class="small">Example header for a 118-byte frame, little-endian. On a relayed frame the flags byte reads <code>01</code>: sealed.</p>
+</section>
+
+<section class="index" aria-labelledby="index-title">
+  <h2 id="index-title" class="display">Read on</h2>
+  <div class="cols">
+    <div>
+      <h3>Start</h3>
+      <ul>
+        <li><a href="docs/getting-started.html">Getting started</a><span>Install, connect two machines, run as a service.</span></li>
+        <li><a href="docs/configuration.html">Configuration</a><span>One file, one dotted path per option.</span></li>
+        <li><a href="docs/commands.html">Commands</a><span>Status, doctor, top, set, and the rest.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <ul>
+        <li><a href="docs/nat-traversal.html">Discovery and NAT traversal</a><span>Trackers, punching, measured runs.</span></li>
+        <li><a href="docs/ethernet.html">Ethernet</a><span>Layer 2 between nodes, bridging a LAN.</span></li>
+        <li><a href="docs/proxy-mode.html">Proxy mode</a><span>Join without root, through SOCKS5 or HTTP.</span></li>
+        <li><a href="docs/routing.html">Routing and relays</a><span>Exits, subnets, speed tests.</span></li>
+        <li><a href="docs/camouflage.html">Camouflage</a><span>Share port 443 with a website.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Manage</h3>
+      <ul>
+        <li><a href="docs/web-interface.html">Web interface</a><span>Machines, routes, logs, settings.</span></li>
+        <li><a href="docs/remote-control.html">Remote control and SSH</a><span>Manage other nodes over the network.</span></li>
+        <li><a href="docs/troubleshooting.html">Troubleshooting</a><span>What doctor checks, and common fixes.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reference</h3>
+      <ul>
+        <li><a href="docs/options.html">Every option</a><span>Generated from the source.</span></li>
+        <li><a href="docs/security.html">Security</a><span>Who may join, what observers see.</span></li>
+        <li><a href="docs/design/">Design notes</a><span>Protocol rules and exact limits.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
