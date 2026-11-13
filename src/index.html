@@ -11,25 +11,14 @@
       <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/lowertier/lowerTier/main/script/install.sh | sudo bash -s -- install</code><button type="button" class="copy" data-copy="install-cmd">Copy</button></div>
       <p class="install-label">macOS, Windows, and other Linux builds: <a href="https://github.com/lowertier/lowerTier/releases" rel="noopener">releases</a></p>
     </div>
-  <details class="technical">
-    <summary>See a measured connection</summary>
-  <figure class="trace" aria-labelledby="trace-caption">
-    <ol class="trace-list">
-      <li><span class="t">0 s</span> A cloud VM behind NAT starts and announces to the trackers.</li>
-      <li><span class="t">6.2 s</span> It finds its public address and announces again. Its next announce is 28 to 63 minutes away.</li>
-      <li><span class="t">54.0 s</span> A Mac behind a symmetric NAT starts. Its announce returns the VM's address.</li>
-      <li><span class="t">55.2 s</span> The Mac holds an authenticated, direct QUIC link to the VM. HTTP/2 and WSS links follow.</li>
-    </ol>
-    <figcaption id="trace-caption">A real run on 2026-11-13, release 0.01, from the two nodes' logs. Neither machine was told the other's address, and no ports were forwarded. <a href="docs/nat-traversal.html#measured">More runs</a></figcaption>
-  </figure>
-  </details>
 </section>
 
 <section class="setup" aria-labelledby="setup-title">
   <h2 id="setup-title">Name, secret, trackers</h2>
   <div class="setup-grid">
     <div>
-      <p>Every machine gets the same network name, the same secret, and a few trackers. Nothing else: no address of another machine, no account, no control server.</p>
+      <p>Node A and Node B use the same network name, secret, and tracker list. Neither node needs the other node's address.</p>
+      <p>On Node A:</p>
 <pre class="code"><code>lowertier init office.toml --network office --ipv4 10.44.0.1/24
 cat &gt;&gt; office.toml &lt;&lt;'EOF'
 
@@ -41,13 +30,11 @@ trackers = [
 ]
 EOF
 sudo lowertier run -c office.toml</code></pre>
-      <p class="small">On the next machine, use <code>10.44.0.2/24</code> and the first machine's <code>office.secret</code>. <a href="docs/getting-started.html">Getting started</a></p>
+      <p class="small">On Node B, use <code>10.44.0.2/24</code> and Node A's <code>office.secret</code>. <a href="docs/getting-started.html">Getting started</a></p>
     </div>
     <div>
       <p>The trackers only see a hash of the network and the members' public addresses. Each connection must prove the secret in a Noise handshake before it carries anything.</p>
-<pre class="code out"><code><span class="c">$ sudo lowertier peers</span>
-PEER     ADDRESS        VIA      TRANSPORT       RTT
-node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
+      <p>Use <code>lowertier peers</code> to list connected nodes and their available transports.</p>
       <p class="small">Members that connect share what they know, punch more direct paths, and relay for each other when two NATs refuse a direct one.</p>
     </div>
   </div>
@@ -76,8 +63,8 @@ node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
   <p class="wire-note" data-for="relayed" hidden>Across a relay, the sender also seals the frame for its final destination. The relay reads the 16-byte header, picks the next hop, and forwards the frame without opening it.</p>
 
   <div class="bytes" aria-label="The lowertier header, example bytes">
-    <div class="b" style="--n:4"><code>84 82 9e 77</code><span>from peer 2006876804</span></div>
-    <div class="b" style="--n:4"><code>83 32 03 7e</code><span>to peer 2114138755</span></div>
+    <div class="b" style="--n:4"><code>84 82 9e 77</code><span>from Node A</span></div>
+    <div class="b" style="--n:4"><code>83 32 03 7e</code><span>to Node B</span></div>
     <div class="b" style="--n:1"><code>16</code><span>type: Ethernet</span></div>
     <div class="b" style="--n:1"><code class="flag">00</code><span>flags</span></div>
     <div class="b" style="--n:1"><code>01</code><span>hops</span></div>
@@ -102,7 +89,7 @@ node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
     <div>
       <h3>Connect</h3>
       <ul>
-        <li><a href="docs/nat-traversal.html">Discovery and NAT traversal</a><span>Trackers, punching, measured runs.</span></li>
+        <li><a href="docs/nat-traversal.html">Discovery and NAT traversal</a><span>Trackers, NAT traversal, and relays.</span></li>
         <li><a href="docs/ethernet.html">Ethernet</a><span>Layer 2 between nodes, bridging a LAN.</span></li>
         <li><a href="docs/proxy-mode.html">Proxy mode</a><span>Join without root, through SOCKS5 or HTTP.</span></li>
         <li><a href="docs/routing.html">Routing and relays</a><span>Exits, subnets, speed tests.</span></li>

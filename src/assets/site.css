@@ -126,11 +126,6 @@ summary { cursor: pointer; }
 .technical { margin: 28px 0 0; }
 .technical > summary { width: fit-content; color: var(--ink-2); font-size: 14px; }
 .technical[open] > summary { margin-bottom: 20px; }
-.trace { margin: 0; }
-.trace-list { list-style: none; margin: 0; padding: 0; max-width: 80ch; }
-.trace-list li { display: grid; grid-template-columns: 4.6em 1fr; gap: 10px; padding: 8px 0; color: var(--ink-2); font-size: 14px; }
-.trace-list .t { font-family: var(--mono); color: var(--muted); }
-.trace figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); max-width: 90ch; }
 .home section:not(.hero) { padding: 36px 0; border-top: 1px solid var(--edge); }
 .home section > h2 { font-size: 25px; margin: 0 0 20px; }
 .small { font-size: 14px; color: var(--muted); }
