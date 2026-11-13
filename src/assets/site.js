@@ -1,5 +1,4 @@
-// Copy buttons, the packet view switch, and the collapsed docs menu on narrow screens.
-// Every element works without this script; it only adds behavior.
+// Copy controls, packet details, and the mobile documentation menu.
 
 for (const button of document.querySelectorAll('button.copy')) {
   button.addEventListener('click', async () => {
@@ -39,4 +38,8 @@ if (packet) {
 }
 
 const side = document.querySelector('details.side');
-if (side && window.matchMedia('(max-width: 900px)').matches) side.open = false;
+if (side) {
+  const narrow = window.matchMedia('(max-width: 900px)');
+  side.open = !narrow.matches;
+  narrow.addEventListener('change', () => { side.open = !narrow.matches; });
+}

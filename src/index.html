@@ -1,56 +1,19 @@
 <main id="main">
 <section class="hero" aria-labelledby="title">
-  <h1 id="title" class="huge">lowertier</h1>
-  <div class="lede">
-    <p class="claim">One private network for machines behind any NAT. They find each other through public BitTorrent trackers, with no server of yours and no fixed address.</p>
+  <h1 id="title">One private network for your machines.</h1>
+    <p class="claim">lowertier connects machines across NATs. Machines find each other through public BitTorrent trackers, without a coordination server or a fixed address.</p>
+    <div class="actions">
+      <a class="primary" href="docs/getting-started.html">Get started</a>
+      <a href="docs/">Browse documentation</a>
+    </div>
     <div class="install">
       <p class="install-label">Linux, as a service</p>
       <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/lowertier/lowerTier/main/script/install.sh | sudo bash -s -- install</code><button type="button" class="copy" data-copy="install-cmd">Copy</button></div>
       <p class="install-label">macOS, Windows, and other Linux builds: <a href="https://github.com/lowertier/lowerTier/releases" rel="noopener">releases</a></p>
     </div>
-  </div>
-
+  <details class="technical">
+    <summary>See a measured connection</summary>
   <figure class="trace" aria-labelledby="trace-caption">
-    <svg class="trace-svg" viewBox="0 0 1180 272" role="img" aria-labelledby="trace-title">
-      <title id="trace-title">Timeline: a cloud VM behind NAT announces to public trackers; 54 seconds later a Mac behind a symmetric NAT starts, gets the VM's address from a tracker, and holds an authenticated direct QUIC link 1.1 seconds after starting.</title>
-      <g class="lanes">
-        <text x="0" y="60" class="lane-name">cloud VM</text><text x="0" y="79" class="lane-sub">behind NAT</text>
-        <text x="0" y="144" class="lane-name">trackers</text><text x="0" y="163" class="lane-sub">public, BitTorrent</text>
-        <text x="0" y="228" class="lane-name">Mac</text><text x="0" y="247" class="lane-sub">symmetric NAT</text>
-        <path class="lane" d="M190 64H560M620 64H1160M190 148H560M620 148H1160M190 232H560M620 232H1160"/>
-        <path class="break" d="M572 44l8 7-8 7 8 7-8 7 8 7-8 5 M600 44l8 7-8 7 8 7-8 7 8 7-8 5 M572 128l8 7-8 7 8 7-8 7 8 7-8 5 M600 128l8 7-8 7 8 7-8 7 8 7-8 5 M572 212l8 7-8 7 8 7-8 7 8 7-8 5 M600 212l8 7-8 7 8 7-8 7 8 7-8 5"/>
-      </g>
-      <g class="axis">
-        <text x="190" y="18" class="t" text-anchor="middle">0 s</text>
-        <text x="477" y="18" class="t" text-anchor="middle">6.2 s</text>
-        <text x="727" y="18" class="t" text-anchor="middle">54.0 s</text>
-        <text x="928" y="18" class="t" text-anchor="middle">55.2 s</text>
-      </g>
-      <g class="events">
-        <circle class="node" cx="190" cy="64" r="6"/>
-        <path class="arrow" d="M232 64V138"/><path class="head" d="M226 130l6 9 6-9"/>
-        <text x="244" y="106" class="ev">announce</text>
-        <path class="arrow" d="M477 64V138"/><path class="head" d="M471 130l6 9 6-9"/>
-        <text x="465" y="98" class="ev" text-anchor="end">public address found,</text><text x="465" y="116" class="ev" text-anchor="end">announce again</text>
-        <path class="quiet-line" d="M492 64H556"/>
-        <text x="626" y="46" class="ev dim">quiet: next announce in 28 to 63 min</text>
-        <circle class="node" cx="727" cy="232" r="6"/>
-        <text x="727" y="264" class="ev" text-anchor="middle">Mac starts</text>
-        <path class="arrow" d="M866 232V158"/><path class="head" d="M860 166l6-9 6 9"/>
-        <path class="reply" d="M884 158V222"/><path class="reply-head" d="M878 214l6 9 6-9"/>
-        <text x="854" y="186" class="ev" text-anchor="end">announce; the tracker</text><text x="854" y="204" class="ev" text-anchor="end">returns the VM</text>
-        <path class="link" d="M928 232V172M928 124V64"/><path class="link-head" d="M922 72l6-9 6 9"/>
-        <path class="up" d="M928 166V130" stroke-dasharray="0.5 7"/>
-        <rect class="joined" x="932" y="60" width="228" height="8" rx="4"/>
-        <rect class="joined" x="932" y="228" width="228" height="8" rx="4"/>
-        <text x="944" y="96" class="ev strong">direct QUIC link,</text><text x="944" y="114" class="ev strong">authenticated</text>
-        <text x="944" y="264" class="ev">then HTTP/2 and WSS links</text>
-        <circle class="pulse" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M232 64V138" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.05;0.15;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.05;0.06;0.15;0.16;1"/></circle>
-        <circle class="pulse" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M866 232V158" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.35;0.45;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.35;0.36;0.45;0.46;1"/></circle>
-        <circle class="pulse dim" r="4" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M884 158V222" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.47;0.57;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.48;0.57;0.58;1"/></circle>
-        <circle class="pulse hot" r="5" opacity="0"><animateMotion dur="7s" repeatCount="indefinite" path="M928 232V64" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6;0.75;1"/><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6;0.61;0.75;0.76;1"/></circle>
-      </g>
-    </svg>
     <ol class="trace-list">
       <li><span class="t">0 s</span> A cloud VM behind NAT starts and announces to the trackers.</li>
       <li><span class="t">6.2 s</span> It finds its public address and announces again. Its next announce is 28 to 63 minutes away.</li>
@@ -59,10 +22,11 @@
     </ol>
     <figcaption id="trace-caption">A real run on 2026-11-13, release 0.01, from the two nodes' logs. Neither machine was told the other's address, and no ports were forwarded. <a href="docs/nat-traversal.html#measured">More runs</a></figcaption>
   </figure>
+  </details>
 </section>
 
 <section class="setup" aria-labelledby="setup-title">
-  <h2 id="setup-title" class="display">Name, secret, trackers</h2>
+  <h2 id="setup-title">Name, secret, trackers</h2>
   <div class="setup-grid">
     <div>
       <p>Every machine gets the same network name, the same secret, and a few trackers. Nothing else: no address of another machine, no account, no control server.</p>
@@ -90,8 +54,10 @@ node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
 </section>
 
 <section class="wire" aria-labelledby="wire-title">
-  <h2 id="wire-title" class="display">What crosses the wire</h2>
-  <p class="wire-intro">Linux and FreeBSD nodes carry whole Ethernet frames: ARP, VLAN tags, multicast, any EtherType. Here is one frame on QUIC.</p>
+  <h2 id="wire-title">What crosses the wire</h2>
+  <p class="wire-intro">Linux and FreeBSD nodes carry whole Ethernet frames, including ARP, VLAN tags, multicast, and any EtherType.</p>
+  <details class="technical">
+    <summary>Explore the packet format</summary>
   <div class="seg" role="group" aria-label="Link type">
     <button type="button" aria-pressed="true" data-mode="direct">Direct link</button>
     <button type="button" aria-pressed="false" data-mode="relayed">Through a relay</button>
@@ -119,10 +85,11 @@ node-a   10.44.0.1/24   direct   h2+quic+wss   115 ms</code></pre>
     <div class="b" style="--n:4"><code>76 00 00 00</code><span>length 118</span></div>
   </div>
   <p class="small">Example header for a 118-byte frame, little-endian. On a relayed frame the flags byte reads <code>01</code>: sealed.</p>
+  </details>
 </section>
 
 <section class="index" aria-labelledby="index-title">
-  <h2 id="index-title" class="display">Read on</h2>
+  <h2 id="index-title">Documentation</h2>
   <div class="cols">
     <div>
       <h3>Start</h3>

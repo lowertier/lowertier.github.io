@@ -24,8 +24,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Fetch the display font
-        run: scripts/fetch-font.sh || echo "::warning::Panchang download failed; the site uses system fonts"
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

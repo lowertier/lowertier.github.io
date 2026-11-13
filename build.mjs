@@ -104,10 +104,10 @@ function shell({ title, description, base, body, current, bodyClass }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0f120d">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml">
-<link rel="preload" href="${base}assets/fonts/Panchang-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script src="${base}assets/theme.js"></script>
 <link rel="stylesheet" href="${base}assets/site.css">
 <script src="${base}assets/site.js" defer></script>
 </head>
@@ -121,6 +121,11 @@ function shell({ title, description, base, body, current, bodyClass }) {
     <a href="${REPO}/releases" rel="noopener">Download</a>
     <a class="gh" href="${REPO}" rel="noopener" aria-label="lowertier on GitHub">${GITHUB_MARK}<span>GitHub</span></a>
   </nav>
+  <div class="theme" role="group" aria-label="Theme" hidden>
+    <button type="button" data-theme="Auto" aria-pressed="true">Auto</button>
+    <button type="button" data-theme="Light" aria-pressed="false">Light</button>
+    <button type="button" data-theme="Night" aria-pressed="false">Night</button>
+  </div>
 </header>
 ${body}
 <footer class="foot">
@@ -142,11 +147,8 @@ function sidebar(base, current) {
 }
 
 rmSync(OUT, { recursive: true, force: true });
-mkdirSync(join(OUT, 'assets', 'fonts'), { recursive: true });
+mkdirSync(OUT, { recursive: true });
 cpSync(join(ROOT, 'src', 'assets'), join(OUT, 'assets'), { recursive: true });
-const font = join(ROOT, 'fonts', 'Panchang-Variable.woff2');
-if (existsSync(font)) cpSync(font, join(OUT, 'assets', 'fonts', 'Panchang-Variable.woff2'));
-else console.warn('fonts/Panchang-Variable.woff2 is missing; run scripts/fetch-font.sh. The site falls back to system fonts.');
 
 for (const file of walk(CONTENT)) {
   const path = relative(CONTENT, file).replace(/\.md$/, '').split('\\').join('/');
