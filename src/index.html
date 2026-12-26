@@ -8,7 +8,10 @@
     </div>
     <div class="install">
       <p class="install-label">Linux, as a service</p>
-      <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/lowertier/lowerTier/main/script/install.sh | sudo bash -s -- install</code><button type="button" class="copy" data-copy="install-cmd">Copy</button></div>
+      <div class="cmd">
+        <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/lowertier/lowerTier/main/script/install.sh | sudo bash -s -- install</code>
+        <ui-button><button type="button" class="copy" data-copy="install-cmd">Copy</button></ui-button>
+      </div>
       <p class="install-label">macOS, Windows, and other Linux builds: <a href="https://github.com/lowertier/lowerTier/releases" rel="noopener">releases</a></p>
     </div>
 </section>
@@ -43,36 +46,41 @@ sudo lowertier run -c office.toml</code></pre>
 <section class="wire" aria-labelledby="wire-title">
   <h2 id="wire-title">What crosses the wire</h2>
   <p class="wire-intro">Linux and FreeBSD nodes carry whole Ethernet frames, including ARP, VLAN tags, multicast, and any EtherType.</p>
-  <details class="technical">
-    <summary>Explore the packet format</summary>
-  <div class="seg" role="group" aria-label="Link type">
-    <button type="button" aria-pressed="true" data-mode="direct">Direct link</button>
-    <button type="button" aria-pressed="false" data-mode="relayed">Through a relay</button>
-  </div>
-  <div class="packet" data-mode="direct">
-    <div class="field outer" style="--w:8"><b>UDP</b><span>8 bytes</span></div>
-    <div class="field outer" style="--w:12"><b>QUIC header</b><span>flags, connection ID, packet number</span></div>
-    <div class="field outer" style="--w:9"><b>Datagram</b><span>QUIC frame type</span></div>
-    <div class="field outer" style="--w:8"><b>HTTP/3</b><span>stream, context</span></div>
-    <div class="field ours" style="--w:16"><b>lowertier header</b><span>16 bytes</span></div>
-    <div class="field frame" style="--w:26"><b>Ethernet frame</b><span>14-byte header + payload, unchanged</span></div>
-    <div class="field seal" style="--w:12"><b>session seal</b><span>16-byte tag, 12-byte nonce</span></div>
-    <div class="field outer" style="--w:8"><b>QUIC tag</b><span>16 bytes</span></div>
-  </div>
-  <p class="wire-note" data-for="direct">Between neighbors, QUIC's TLS 1.3 encryption covers everything after the QUIC header, and the Noise handshake is bound to that TLS session. Nothing is encrypted twice.</p>
-  <p class="wire-note" data-for="relayed" hidden>Across a relay, the sender also seals the frame for its final destination. The relay reads the 16-byte header, picks the next hop, and forwards the frame without opening it.</p>
+  <ui-collapsible class="technical">
+    <ui-collapsible-trigger>
+      <button type="button" class="collapse-trigger">Explore the packet format</button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel class="collapse-panel" hidden-until-found>
+      <ui-segmented-control class="segmented seg" aria-label="Link type" value="direct">
+        <ui-segmented-control-indicator class="thumb"></ui-segmented-control-indicator>
+        <ui-segmented-control-item value="direct">Direct link</ui-segmented-control-item>
+        <ui-segmented-control-item value="relayed">Through a relay</ui-segmented-control-item>
+      </ui-segmented-control>
+      <div class="packet" data-mode="direct">
+        <div class="field outer" style="--w:8"><b>UDP</b><span>8 bytes</span></div>
+        <div class="field outer" style="--w:12"><b>QUIC header</b><span>flags, connection ID, packet number</span></div>
+        <div class="field outer" style="--w:9"><b>Datagram</b><span>QUIC frame type</span></div>
+        <div class="field outer" style="--w:8"><b>HTTP/3</b><span>stream, context</span></div>
+        <div class="field ours" style="--w:16"><b>lowertier header</b><span>16 bytes</span></div>
+        <div class="field frame" style="--w:26"><b>Ethernet frame</b><span>14-byte header + payload, unchanged</span></div>
+        <div class="field seal" style="--w:12"><b>session seal</b><span>16-byte tag, 12-byte nonce</span></div>
+        <div class="field outer" style="--w:8"><b>QUIC tag</b><span>16 bytes</span></div>
+      </div>
+      <p class="wire-note" data-for="direct">Between neighbors, QUIC's TLS 1.3 encryption covers everything after the QUIC header, and the Noise handshake is bound to that TLS session. Nothing is encrypted twice.</p>
+      <p class="wire-note" data-for="relayed" hidden>Across a relay, the sender also seals the frame for its final destination. The relay reads the 16-byte header, picks the next hop, and forwards the frame without opening it.</p>
 
-  <div class="bytes" aria-label="The lowertier header, example bytes">
-    <div class="b" style="--n:4"><code>84 82 9e 77</code><span>from Node A</span></div>
-    <div class="b" style="--n:4"><code>83 32 03 7e</code><span>to Node B</span></div>
-    <div class="b" style="--n:1"><code>16</code><span>type: Ethernet</span></div>
-    <div class="b" style="--n:1"><code class="flag">00</code><span>flags</span></div>
-    <div class="b" style="--n:1"><code>01</code><span>hops</span></div>
-    <div class="b" style="--n:1"><code>85</code><span>flow</span></div>
-    <div class="b" style="--n:4"><code>76 00 00 00</code><span>length 118</span></div>
-  </div>
-  <p class="small">Example header for a 118-byte frame, little-endian. On a relayed frame the flags byte reads <code>01</code>: sealed.</p>
-  </details>
+      <div class="bytes" aria-label="The lowertier header, example bytes">
+        <div class="b" style="--n:4"><code>84 82 9e 77</code><span>from Node A</span></div>
+        <div class="b" style="--n:4"><code>83 32 03 7e</code><span>to Node B</span></div>
+        <div class="b" style="--n:1"><code>16</code><span>type: Ethernet</span></div>
+        <div class="b" style="--n:1"><code class="flag">00</code><span>flags</span></div>
+        <div class="b" style="--n:1"><code>01</code><span>hops</span></div>
+        <div class="b" style="--n:1"><code>85</code><span>flow</span></div>
+        <div class="b" style="--n:4"><code>76 00 00 00</code><span>length 118</span></div>
+      </div>
+      <p class="small">Example header for a 118-byte frame, little-endian. On a relayed frame the flags byte reads <code>01</code>: sealed.</p>
+    </ui-collapsible-panel>
+  </ui-collapsible>
 </section>
 
 <section class="index" aria-labelledby="index-title">

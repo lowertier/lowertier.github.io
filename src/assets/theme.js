@@ -1,8 +1,9 @@
-// Apply the saved theme before the stylesheet loads.
+// Apply the saved theme before the stylesheet paints to prevent FOUC.
 (() => {
   const storage = 'lowertier-theme';
   const themes = ['Auto', 'Light', 'Night'];
   const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const listeners = new Set();
   let current = 'Auto';
 
   function stored() {
@@ -15,15 +16,30 @@
   }
 
   function paint(theme) {
-    current = theme;
+    current = themes.includes(theme) ? theme : 'Auto';
     const root = document.documentElement;
-    if (theme === 'Auto') root.removeAttribute('data-theme');
-    else root.dataset.theme = theme === 'Night' ? 'dark' : 'light';
+    const scheme = current === 'Night' ? 'dark' : current === 'Light' ? 'light' : 'light dark';
+    if (current === 'Auto') root.removeAttribute('data-theme');
+    else root.dataset.theme = scheme;
 
-    const dark = theme === 'Night' || (theme === 'Auto' && system.matches);
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#0e0f11' : '#ffffff';
-    for (const button of document.querySelectorAll('.theme button')) {
-      button.setAttribute('aria-pressed', String(button.dataset.theme === theme));
+    const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (schemeMeta) schemeMeta.content = scheme;
+
+    const dark = current === 'Night' || (current === 'Auto' && system.matches);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = dark ? '#0e0f11' : '#ffffff';
+
+    for (const fn of listeners) fn(current);
+  }
+
+  function set(theme) {
+    if (!themes.includes(theme)) return;
+    paint(theme);
+    try {
+      if (theme === 'Auto') localStorage.removeItem(storage);
+      else localStorage.setItem(storage, theme);
+    } catch {
+      // The selected theme still applies when browser storage is unavailable.
     }
   }
 
@@ -32,21 +48,14 @@
   window.addEventListener('storage', (event) => {
     if (event.key === storage || event.key === null) paint(stored());
   });
-  document.addEventListener('DOMContentLoaded', () => {
-    paint(current);
-    const control = document.querySelector('.theme');
-    control.hidden = false;
-    for (const button of control.querySelectorAll('button')) {
-      button.addEventListener('click', () => {
-        const theme = button.dataset.theme;
-        paint(theme);
-        try {
-          if (theme === 'Auto') localStorage.removeItem(storage);
-          else localStorage.setItem(storage, theme);
-        } catch {
-          // The selected theme still applies when browser storage is unavailable.
-        }
-      });
-    }
-  });
+
+  window.__lowertierTheme = {
+    get: () => current,
+    set,
+    subscribe(fn) {
+      listeners.add(fn);
+      fn(current);
+      return () => listeners.delete(fn);
+    },
+  };
 })();

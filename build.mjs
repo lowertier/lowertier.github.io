@@ -1,5 +1,6 @@
 // Build the lowertier site into _site/.
 // Home page: src/index.html. Docs: content/**/*.md, copied from the lowerTier repository by scripts/sync-docs.sh.
+import * as esbuild from 'esbuild';
 import { marked } from 'marked';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
@@ -87,12 +88,13 @@ function renderMarkdown(source, path) {
   renderer.table = function (token) {
     const head = token.header.map((cell) => `<th>${this.parser.parseInline(cell.tokens)}</th>`).join('');
     const body = token.rows.map((row) => `<tr>${row.map((cell) => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join('')}</tr>`).join('\n');
-    return `<div class="table"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;
+    return `<div class="table" tabindex="0" role="region"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;
   };
   const html = marked.parse(source, { renderer, gfm: true });
   return { html, headings };
 }
 
+const BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path d="M4 4h7v8h9"/><circle cx="4" cy="4" r="2.6"/><circle cx="20" cy="12" r="2.6"/></svg>';
 const GITHUB_MARK = '<svg class="mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 1C5.923 1 1 5.923 1 12c0 4.867 3.149 8.979 7.521 10.436.55.096.756-.233.756-.522 0-.262-.013-1.128-.013-2.049-2.764.509-3.479-.674-3.699-1.292-.124-.317-.66-1.293-1.127-1.554-.385-.207-.936-.715-.014-.729.866-.014 1.485.797 1.691 1.128.99 1.663 2.571 1.196 3.204.907.096-.715.385-1.196.701-1.471-2.448-.275-5.005-1.224-5.005-5.432 0-1.196.426-2.186 1.128-2.956-.111-.275-.496-1.402.11-2.915 0 0 .921-.288 3.024 1.128a10.193 10.193 0 0 1 2.75-.371c.936 0 1.871.123 2.75.371 2.104-1.43 3.025-1.128 3.025-1.128.605 1.513.221 2.64.111 2.915.701.77 1.127 1.747 1.127 2.956 0 4.222-2.571 5.157-5.019 5.432.399.344.743 1.004.743 2.035 0 1.471-.014 2.654-.014 3.025 0 .289.206.632.756.522C19.851 20.979 23 16.854 23 12c0-6.077-4.922-11-11-11Z"/></svg>';
 
 function shell({ title, description, base, body, current, bodyClass }) {
@@ -109,28 +111,30 @@ function shell({ title, description, base, body, current, bodyClass }) {
 <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml">
 <script src="${base}assets/theme.js"></script>
 <link rel="stylesheet" href="${base}assets/site.css">
+<script src="${base}assets/ui.js" defer></script>
 <script src="${base}assets/site.js" defer></script>
 </head>
 <body class="${bodyClass || ''}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="wordmark" href="${base}">lowertier</a>
+  <a class="wordmark" href="${base}">${BRAND_MARK}<span>lowertier</span></a>
   <nav aria-label="Site">
     ${link('docs/getting-started.html', 'Get started', 'start')}
     ${link('docs/', 'Docs', 'docs')}
     <a href="${REPO}/releases" rel="noopener">Download</a>
     <a class="gh" href="${REPO}" rel="noopener" aria-label="lowertier on GitHub">${GITHUB_MARK}<span>GitHub</span></a>
   </nav>
-  <div class="theme" role="group" aria-label="Theme" hidden>
-    <button type="button" data-theme="Auto" aria-pressed="true">Auto</button>
-    <button type="button" data-theme="Light" aria-pressed="false">Light</button>
-    <button type="button" data-theme="Night" aria-pressed="false">Night</button>
-  </div>
+  <ui-segmented-control class="segmented theme" aria-label="Theme" value="Auto">
+    <ui-segmented-control-indicator class="thumb"></ui-segmented-control-indicator>
+    <ui-segmented-control-item value="Auto">Auto</ui-segmented-control-item>
+    <ui-segmented-control-item value="Light">Light</ui-segmented-control-item>
+    <ui-segmented-control-item value="Night">Night</ui-segmented-control-item>
+  </ui-segmented-control>
 </header>
 ${body}
 <footer class="foot">
   <p><span class="wordmark small">lowertier</span> is free software under the <a href="${BLOB}/LICENSE">LGPL-3.0</a>. It began as a fork of <a href="https://github.com/EasyTier/EasyTier" rel="noopener">EasyTier</a>.</p>
-  <p class="quiet">Release 0.01. The protocol has not had an external security audit.</p>
+  <p class="quiet">The protocol has not had an external security audit.</p>
 </footer>
 </body>
 </html>
@@ -147,8 +151,34 @@ function sidebar(base, current) {
 }
 
 rmSync(OUT, { recursive: true, force: true });
-mkdirSync(OUT, { recursive: true });
+mkdirSync(join(OUT, 'assets'), { recursive: true });
 cpSync(join(ROOT, 'src', 'assets'), join(OUT, 'assets'), { recursive: true });
+
+// Bundle @ui-sdk/web primitives and @ui-sdk/core/layer.css locally (no external CDN dependency).
+await Promise.all([
+  esbuild.build({
+    stdin: {
+      contents: [
+        'import "@ui-sdk/web/segmented-control";',
+        'import "@ui-sdk/web/collapsible";',
+        'import "@ui-sdk/web/button";',
+      ].join('\n'),
+      resolveDir: ROOT,
+      loader: 'js',
+    },
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: ['es2022'],
+    outfile: join(OUT, 'assets', 'ui.js'),
+  }),
+  esbuild.build({
+    entryPoints: [join(ROOT, 'src', 'assets', 'site.css')],
+    bundle: true,
+    minify: true,
+    outfile: join(OUT, 'assets', 'site.css'),
+  }),
+]);
 
 for (const file of walk(CONTENT)) {
   const path = relative(CONTENT, file).replace(/\.md$/, '').split('\\').join('/');
@@ -163,10 +193,14 @@ for (const file of walk(CONTENT)) {
     : '';
   const firstPara = (source.split('\n').find((line) => line && !line.startsWith('#') && !line.startsWith('|') && !line.startsWith('`')) || '').replace(/[`*[\]]/g, '').replace(/\(([^)]*)\)/g, '');
   const body = `<div class="docs">
-  <details class="side" open>
-    <summary>Documentation</summary>
-    <nav aria-label="Documentation">${sidebar(base, path)}</nav>
-  </details>
+  <ui-collapsible class="side" open>
+    <ui-collapsible-trigger>
+      <button type="button" class="side-trigger">Documentation</button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel class="side-panel">
+      <nav aria-label="Documentation">${sidebar(base, path)}</nav>
+    </ui-collapsible-panel>
+  </ui-collapsible>
   <main id="main" class="prose">
 ${html}
   </main>
