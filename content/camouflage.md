@@ -1,19 +1,20 @@
 # Camouflage
 
 Camouflage lets a node share port 443 with ordinary HTTPS.
-Peers that prove the admission secret reach lowertier. Every other visitor is passed to a real website: either an upstream host or static files the node serves itself.
+Peers that prove the admission secret reach lowertier. Other visitors can reach an upstream website or static files. Without a suitable backend, a probe can be dropped.
 
 ## How it works
 
-Every listener speaks real TLS: QUIC (HTTP/3), HTTP/2, and WSS each complete a TLS handshake that presents one of `camouflage.server_names` as the server name.
-A peer then proves it holds the admission secret before the node treats the connection as lowertier:
+Every listener speaks real TLS: QUIC (HTTP/3), HTTP/2, and WSS require matching TLS SNI and enable camouflage across all three transports without falling back to un-camouflaged listeners or built-in pages.
+When `[camouflage]` leaves `server_names`, `website_root`, `tls_cert`/`tls_key`, and `decoy_upstream` unset, peers send `challenges.cloudflare.com` as the SNI and HTTP authority, WSS requires a non-root `camouflage.wss_path` (default `/ws`), nodes reuse `network.secret` for admission and routing markers, and non-loopback listeners forward unauthenticated probes to `challenges.cloudflare.com:443` (or silently reject and drop them if no decoy or `website_root` is available).
+A peer proves it holds the admission secret before the node treats the connection as lowertier:
 
 - QUIC peers place an HMAC of the secret in the connection ID of their first packet.
-- HTTP/2 peers send the marker as a tiny TLS record before the ClientHello when a decoy upstream is set, then an admission token on the CONNECT request.
+- HTTP/2 peers send the marker as a tiny TLS record before the ClientHello (unless `camouflage.sni_routing = true`), then an admission token on the CONNECT request.
 - WSS peers send the token in the `Authorization` header of the upgrade request to `camouflage.wss_path`.
 
-The token is an HMAC of the secret over a five-minute window. A connection without a valid marker or token is a visitor:
-the node splices it to `decoy_upstream`, serves `website_root`, or answers like an ordinary web server, within the probe limits below.
+The token is an HMAC of the secret over a five-minute window. A connection without a matching SNI, valid marker/path, or valid token is treated as a probe:
+the node splices it to `decoy_upstream`, serves `website_root`, or silently rejects and drops it before exposing LowTier, within the probe limits below.
 After admission, Noise authenticates both peers and binds the TLS exporter, so a TLS endpoint in the middle cannot impersonate either one.
 
 With several server names, a client picks one name per destination address and keeps it, so the SNI, HTTP authority, and certificate agree across reconnects.
@@ -22,6 +23,12 @@ Different destinations spread across the list. A server accepts every listed nam
 This changes what a casual probe sees. It does not make lowertier traffic indistinguishable from browser traffic,
 and using a domain name as the TLS server name does not mean you hold its certificate.
 Examples here use `challenges.cloudflare.com` because it is reachable; choose your own.
+
+## Share port 443 with Caddy
+
+Use Caddy with the Layer 4 module for TCP passthrough. Match the configured SNI and ALPN, forward `h2` to the HTTP/2 listener and `http/1.1` to the WSS listener, and send ordinary website traffic to the web backend. Configure SNI routing for this arrangement. Forward the original TLS bytes to lowertier so its Noise exchange can bind the TLS exporter.
+
+UDP 443 is a separate listener. Caddy can route QUIC by SNI to lowertier and send other names to the website. Alternatively, let lowertier receive QUIC directly and forward website traffic to a local QUIC backend. Keep the admission marker enabled when peers and the website share a name. The example SNI `challenges.cloudflare.com` grants no certificate rights. Use a hostname and certificates you control for your site.
 
 ## Pass probes to an upstream site
 
@@ -72,12 +79,20 @@ lowertier set --stage camouflage.server_names=challenges.cloudflare.com \
 
 ## Admission secret
 
-Every peer needs the same `camouflage.admission_secret`, at least 16 bytes. Decoy forwarding requires it.
-Networks that use a shared `network.secret` fall back to that secret when the admission secret is empty;
-nodes that join with a signed credential hold no network secret, so they need the explicit one.
+Every peer needs the same `camouflage.admission_secret`, at least 16 bytes, or a shared `network.secret`.
+Networks that use a shared `network.secret` fall back to that secret automatically for admission tokens, routing markers, and default or explicit decoy forwarding when the admission secret is empty;
+nodes that join with a signed credential hold no network secret, so they need an explicit `camouflage.admission_secret` of at least 16 bytes to enable decoy forwarding.
 The encrypted admission token rotates every five minutes.
 
 ## Limits on probes
+
+WSS runs TLS and WebSocket setup concurrently.
+Each listener permits at most 32 pending setups, with at most four per source IP.
+Each setup has a three-second deadline.
+A stalled setup does not block other admitted connections.
+For multiple lanes, the setup queue also reads the initial lane record.
+TLS EOF and reset errors during setup appear in debug logs.
+Errors on an authenticated connection remain visible.
 
 Visitors that fail admission get a small, bounded share of the upstream:
 

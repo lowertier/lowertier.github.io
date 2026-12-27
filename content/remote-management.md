@@ -1,7 +1,7 @@
 # Remote control and SSH
 
 Any node can manage another node across the network, and open an SSH session to it, without a public SSH port.
-Each node decides which public keys may control it. The caller proves its identity key through an end-to-end Noise session; host names are only labels.
+Each node decides which public keys may control it. The caller proves its identity key through an end-to-end hybrid Noise session; host names are only labels.
 
 ## Allow a controller
 
@@ -9,10 +9,10 @@ On the node to be managed, pin the controller's public key under a local alias a
 
 ```toml
 [control]
-allow = ["laptop"]
+allow = ["controller"]
 
 [control.keys]
-laptop = "<laptop's base64 X25519 public key>"
+controller = "<controller's base64 X25519 public key>"
 ```
 
 On the controller, pin the managed nodes' keys the same way, and optionally set a default target:

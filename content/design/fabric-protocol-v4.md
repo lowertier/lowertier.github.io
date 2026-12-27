@@ -18,13 +18,11 @@ The receiver continues to use authenticated peer headers for both payload kinds.
 
 ## Platform interface
 
-LowTier selects TAP on Linux and FreeBSD.
+By default the kernel interface delivers routed IP through TUN. Linux and FreeBSD can select TAP explicitly or through `auto` with bridging enabled. TAP still uses compact IP for eligible traffic. Complete frames require separate bridge authorization.
 
-LowTier selects TUN on other operating systems.
+Linux can use multiqueue devices with virtual network headers to split outgoing TSO packets and aggregate eligible incoming packets with GRO. The UDP socket can use GSO or batch ready sends with `sendmmsg`. Support depends on the kernel, socket and path.
 
-The removed adapter settings do not change this selection.
-
-TAP IP traffic uses the compact routed representation.
+Quinn splits mutable receive slots into disjoint segments. An authenticated single DATAGRAM can reach the packet buffer without a payload copy. Mixed frames use the general parser. Buffer pressure or a small payload that would retain a large allocation can trigger a copy.
 
 ## Route planes
 
@@ -43,18 +41,6 @@ A bounded cache pins each flow to its selected gateway for 300 seconds.
 Route withdrawal moves only flows whose gateway is no longer eligible.
 
 The supported actions are `FORWARD`, `EXIT_SNAT`, and `BLACKHOLE`.
-
-## Local BGP API
-
-The `PeerManageRpc` service provides `ReplaceLocalBgpRoutes` and `ListLocalBgpRoutes`.
-
-The replace operation is atomic for the local BGP source.
-
-The API accepts IPv4 and IPv6 prefixes.
-
-The API requires a loopback RPC connection and a valid administrator token.
-
-The gateway peer ID can identify any reachable node.
 
 ## Migration rule
 

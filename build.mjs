@@ -16,13 +16,14 @@ const SITE = 'https://lowertier.github.io';
 const NAV = [
   ['Start', ['getting-started', 'configuration', 'commands']],
   ['Connect', ['nat-traversal', 'ethernet', 'proxy-mode', 'routing', 'paths', 'camouflage']],
-  ['Manage', ['web-interface', 'remote-control', 'troubleshooting']],
+  ['Manage', ['web-interface', 'remote-management', 'troubleshooting']],
   ['Reference', ['options', 'security', 'design/README']],
 ];
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (text) => text.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\- ]/g, '').replace(/ /g, '-');
-const pageUrl = (path) => (path === 'README' ? 'docs/' : path.endsWith('/README') ? `docs/${path.slice(0, -6)}` : `docs/${path}.html`);
+// Preserve the published URL for the public remote management guide.
+const pageUrl = (path) => (path === 'remote-management' ? 'docs/remote-control.html' : path === 'README' ? 'docs/' : path.endsWith('/README') ? `docs/${path.slice(0, -6)}` : `docs/${path}.html`);
 
 function walk(directory) {
   return readdirSync(directory).flatMap((name) => {
@@ -213,8 +214,8 @@ ${html}
 
 const home = readFileSync(join(ROOT, 'src', 'index.html'), 'utf8');
 writeFileSync(join(OUT, 'index.html'), shell({
-  title: 'lowertier: one network across any NAT, found through BitTorrent trackers',
-  description: 'lowertier joins machines behind any NAT into one Ethernet network. Members find each other through public BitTorrent trackers, punch direct paths, and relay when they must.',
+  title: 'lowertier: a private IP network without a central controller',
+  description: 'Route IPv4 and IPv6 across a peer-to-peer mesh with hybrid Noise and TLS 1.3. Opt into Ethernet bridging on Linux and FreeBSD.',
   base: '',
   body: home,
   current: 'home',

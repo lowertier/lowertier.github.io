@@ -61,10 +61,12 @@ lowertier run --set network.name=office --set network.secret_file=office.secret 
 On a running node, `lowertier set`, `unset`, and `edit` save the change to the file and apply it.
 Each change reports whether it applied now, applies to new connections, or waits for a restart.
 Changes that need a restart require `--stage`; the node then restarts the affected instance.
+Add `--remote NODE` to apply the same commands to another node across the network (see [remote control](remote-management.md)), or edit them in the [web interface](web-interface.md).
 
 ```bash
 lowertier set relay.policy=latency relay.transit_bps_limit=50Mbit
-lowertier set tun.mtu=1280 --stage
+lowertier set tun.mtu=1300 --stage
+lowertier --remote node-a set relay.policy=latency
 lowertier get relay
 ```
 
@@ -73,6 +75,55 @@ It checks them every second and applies valid edits.
 An invalid edit keeps the running configuration, and `lowertier get` shows the error.
 A node started with `--set` overrides does not reload its file; restart it instead.
 Run services with explicit files so changes survive a service restart.
+
+## Kernel interface and addresses
+
+With the default `tun.mode = "kernel"`, `network.interface_mode` selects which packets enter the device. Restart the instance after changing the interface or bridge setting.
+
+| Mode | Linux and FreeBSD | macOS and Windows |
+| --- | --- | --- |
+| `auto` (default) | L3 TUN, or TAP when `l2.bridge = true` | L3 TUN |
+| `tun` | L3 TUN | L3 TUN |
+| `tap` | L2 TAP | IP only (TUN) |
+
+`tun` conflicts with `l2.bridge = true`. On Linux, `LOWTIER_INTERFACE_MODE=tun` or `LOWTIER_INTERFACE_MODE=tap` overrides the device choice at process startup. The override cannot force TUN on a bridge. Choosing TAP alone does not authorize [complete Ethernet frames](ethernet.md).
+
+```toml
+[network]
+interface_mode = "auto"
+
+[address]
+ipv4 = "10.44.0.1/24"
+ipv6 = "auto"
+```
+
+Choose a distinct private IPv4 address per node. With IPv4 or DHCP enabled, omitting `address.ipv6` or choosing `"auto"` derives a stable intra-mesh IPv6 unique local address (ULA) on a /64. Set an explicit IPv6 address with a prefix length or use `"off"` to disable it.
+
+## Interface MTU
+
+Without bridging, the kernel interface MTU is `tun.mtu` minus 20 bytes.
+
+The userspace TCP proxy has a fixed MTU of 1280 bytes.
+Its device MTU does not follow `tun.mtu`.
+
+For example, these settings give both modes the same IP MTU.
+
+| Endpoint mode | `tun.mtu`, bytes | Effective IP MTU, bytes |
+| --- | ---: | ---: |
+| Kernel, without Ethernet bridging | 1300 | 1280 |
+| Userspace TCP proxy | 1280 | 1280 |
+
+Verify the kernel interface MTU after the restart.
+Default values can be absent from `lowertier get tun` JSON output.
+An absent `mtu` field means the configured default of 1380 bytes.
+
+QUIC discovers its outer path MTU independently.
+It splits an overlay packet when that packet exceeds the current DATAGRAM limit.
+Delivery checks must include full-size packets on the actual paths.
+
+Native Ethernet bridging has a separate MTU contract.
+With `l2.bridge = true`, the TAP MTU is at least 1516 bytes.
+See [Ethernet](ethernet.md).
 
 ## Values
 
@@ -112,9 +163,12 @@ public_key = "<base64 X25519 public key>"   # optional pin
 ```
 
 An empty `transport.listen` makes an outbound-only node.
+Listeners bound to `0.0.0.0` automatically add a best-effort IPv6 companion on `[::]` on the same port whenever IPv6 (`tun.ipv6`) is enabled, unless an IPv6 listener for that protocol and port is already listed.
 Port `0` lets the system pick, which suits a node behind NAT: `quic://0.0.0.0:0`.
 A node that others bootstrap from needs a stable, reachable port.
 `transport.advertise` announces a public URL when a port mapping sits in front of the node.
+For bootstrap on a custom port, add a `[[peer]]` entry for each transport endpoint that you want to use.
+LowTier generates transport alternatives on ports `11010`, `11012`, and `443`.
 
 QUIC does not need port 443. Bind `quic://0.0.0.0:443` only on a network that blocks other UDP;
 it needs root or `CAP_NET_BIND_SERVICE` and collides with a local HTTPS server.
@@ -128,13 +182,22 @@ Pin a peer's `public_key` when a shared or relay node must keep a verified ident
 
 Instead of a shared `network.secret`, a node can join with `network.credential`, a signed bundle issued by `lowertier creds issue`.
 
-## Subnets, forwards, and access
+## Subnets, delegation, forwards, and access
 
 ```toml
-[[export]]                          # share a local subnet with the network
-cidr = "10.20.0.0/16"
-mapped_cidr = "172.20.0.0/16"       # optional: peers see it under this range
+[[export]]                          # share a local IPv4 or IPv6 subnet with the network
+cidr = "10.20.0.0/16"               # or "fd00:20::/64"
+mapped_cidr = "172.20.0.0/16"       # optional: remap to same-family, same-prefix CIDR
 allow = ["tcp", "udp", "icmp"]      # optional
+
+[[delegate]]                        # delegate IPv4 or IPv6 addresses/prefixes to peers
+name = "dmz-v4"
+cidr = "192.168.50.0/24"            # or IPv6 CIDR, or "auto" (Linux ISP IPv6 prefix)
+prefix_len = 32                     # default 32 (v4) / 128 (v6); supports sub-prefixes like 64
+exclude = ["192.168.50.1/32"]
+auto = false                        # true allows automatic leases to unpinned peers
+proxy_arp = true                    # Linux LAN ARP proxy (proxy_ndp for IPv6)
+assignments = ["<peer pubkey>=192.168.50.10/32"]
 
 [[forward]]                         # local port to a network address
 proto = "tcp"
@@ -145,7 +208,7 @@ dest = "10.44.0.2:80"
 tcp_ports = ["22", "8000-8100"]     # local ports peers may reach; empty allows all
 ```
 
-[Routing](routing.md) covers exit nodes and how subnet routes are chosen.
+Peers set `address.accept_delegated = true` to accept delegated addresses and prefixes. [Routing](routing.md) covers exit nodes, delegation pools, and how subnet routes are chosen.
 
 ## Access control
 
@@ -201,7 +264,14 @@ The web interface edits the same rules.
 
 ## Underlay rules
 
-Keep lowertier off another VPN or a particular interface:
+The underlay carries connections between machines. Its IPv4 and IPv6 addresses are separate from the overlay addresses above. Rank local interfaces with `underlay.interfaces` or select bind IPs with `underlay.addresses`. Addresses are ranked within each family. A family omitted from the list keeps automatic selection.
+
+```toml
+[underlay]
+addresses = ["192.0.2.10", "2001:db8::10"]
+```
+
+Replace these examples with addresses assigned to the local machine. To exclude another VPN or a particular interface instead, use deny rules.
 
 ```toml
 [underlay]

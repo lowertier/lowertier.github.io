@@ -38,7 +38,21 @@ for (const button of document.querySelectorAll('button.copy')) {
 }
 
 const packet = document.querySelector('.packet');
-const seg = document.querySelector('ui-segmented-control.seg');
+const payload = document.querySelector('ui-segmented-control.payload');
+if (packet && payload) {
+  const kind = document.querySelector('.b code.kind');
+  const applyPayload = (value) => {
+    const ethernet = value === 'ethernet';
+    packet.querySelector('.frame b').textContent = ethernet ? 'Ethernet frame' : 'IP packet';
+    packet.querySelector('.frame span').textContent = ethernet ? 'MAC addresses, optional VLAN tags, payload' : 'IPv4 or IPv6';
+    kind.textContent = ethernet ? '16' : '01';
+    kind.nextElementSibling.textContent = ethernet ? 'type: Ethernet' : 'type: IP';
+  };
+  payload.addEventListener('valuechange', (event) => applyPayload(event.detail?.value));
+  applyPayload(payload.value);
+}
+
+const seg = document.querySelector('ui-segmented-control.seg:not(.payload)');
 if (packet && seg) {
   const flag = document.querySelector('.b code.flag');
   const applyMode = (mode) => {

@@ -27,7 +27,7 @@ Paginate lists with `Page { limit, page_token }`. Bind page tokens to the resour
 
 ## Instances, node, peers, and routes
 
-Methods: `ListInstances`, `CreateInstance`, `StartInstance`, `StopInstance`, `DeleteInstance`, `GetNode`, `ListPeers`, `ListRoutes`.
+Methods: `ListInstances`, `CreateInstance`, `StartInstance`, `StopInstance`, `DeleteInstance`, `GetNode`, `ListPeers`, `ListRoutes`, `ListPaths`, `GetSubnets`.
 Retain `NetworkInstanceManager` and `--daemon`. Instance deletion requires a stopped instance.
 
 Peer snapshots contain peer key, peer ID, connections, transport, lanes, NAT types, RTT in microseconds,
@@ -93,6 +93,8 @@ Relay, limits, hostname, and ACL fields apply live.
 Instance stop/start does not activate a staged process memory limit.
 Changes to `control.token_file` also require a process restart because the portal owns one process token.
 Persist staged process settings before the process restarts.
+Automatic process restart requires a standalone Unix node with file-backed instances and no startup configuration overrides.
+Other hosts require an external restart to apply these settings.
 Camouflage HTTP authority, WSS path, and trusted proxy CIDRs affect new connections.
 TLS identity, SNI classification, admission secret, website root, and decoy endpoints require restart when QUIC is enabled.
 This includes QUIC endpoints created by discovery. Existing authenticated connections keep their transport binding.
@@ -132,6 +134,10 @@ Return `WatchResponse { cursor, changed, reset }`. Limit each wait to 20 seconds
 Client deadlines must exceed the server wait. Coalesce resource generations; do not allocate per-client event queues.
 Expired cursors and process restarts return reset. Watch does not promise every intermediate event.
 ACL and credential methods retain existing authorization checks. Port forward changes use the same configuration transaction.
+
+`GetAclStats` derives packet totals from the counts for each ACL chain and decision.
+Each snapshot reads each decision counter once. Concurrent traffic can advance between reads.
+The counters describe rule decisions, not delivery after reply handling. Packet processing does not wait for a batch to publish a decision.
 
 ## CLI contract
 

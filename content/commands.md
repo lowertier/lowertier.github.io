@@ -12,6 +12,14 @@ One binary does everything: `lowertier run` runs a node, and the other commands 
 | `check -c FILE` | Validate files without starting, reporting every problem at once. |
 | `service install -- ARGS` | Register `lowertier run ARGS` with the system service manager. Also `uninstall`, `status`, `start`, `stop`. |
 
+An interrupt, termination signal, or instance stop closes the peer transports before the daemon releases the instance.
+Daemon shutdown finishes active configuration changes before it stops the instances.
+Connection closure has a three-second deadline.
+WSS sends its close frame and TLS shutdown.
+QUIC ends both CONNECT-IP stream directions.
+An abrupt peer exit or network failure can still produce a receive error.
+The receive error includes the peer ID and connection ID.
+
 ## Look
 
 | Command | Shows |
@@ -45,7 +53,7 @@ One binary does everything: `lowertier run` runs a node, and the other commands 
 | `creds list`, `issue`, `revoke` | Network credentials. Needs `--admin-token` or `LOWTIER_ADMIN_TOKEN`, except locally with the control token. |
 | `instance list`, `create FILE`, `start`, `stop`, `delete` | Instances inside one node process. |
 | `log-level [LEVEL]` | Show or change the log level. |
-| `ssh USER@NODE` | Open an SSH session through the network. See [remote control](remote-control.md). |
+| `ssh USER@NODE` | Open an SSH session through the network. See [remote control](remote-management.md). |
 | `completion SHELL` | Shell completion for bash, elvish, fish, PowerShell, zsh, or Nushell. |
 
 Changes that need a restart require `--stage`. `--expected-revision N` refuses a change if the configuration changed since revision N.
@@ -57,7 +65,7 @@ The commands find the node on their own. A running node records its control port
 - `-n NAME` picks one node when several run. `lowertier nodes` lists them.
 - `-i NAME` picks an instance when one node runs several.
 - `-p ADDR` and `--token-file PATH` name the control port and token directly.
-- `--remote NODE` manages another machine; see [remote control](remote-control.md).
+- `--remote NODE` manages another machine; see [remote control](remote-management.md).
 
 A node run as root keeps its token readable only by root, so use `sudo`, or set `control.token_group`.
 The control port listens on `127.0.0.1:15888` (or the next free port up to 15899). Do not expose it to an untrusted network.
