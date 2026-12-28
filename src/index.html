@@ -48,6 +48,7 @@ sudo lowertier run -c office.toml</code></pre>
   <div class="setup-grid">
     <div>
       <p>Linux, FreeBSD, macOS and Windows use L3 TUN. Choose a private IPv4 address and get an automatic IPv6 ULA inside the mesh. Rank local IPv4 and IPv6 bind addresses separately for outgoing connections.</p>
+      <p>Each client can <a href="docs/routing.html">choose an internet exit</a>. Eligible machines can share private subnets. Applications can also use <a href="docs/proxy-mode.html">SOCKS5 or HTTP</a>.</p>
       <p>Need ARP or VLANs? Linux and FreeBSD can use <code>network.interface_mode = "tap"</code>. Enable <a href="docs/ethernet.html">Ethernet bridging</a> with <code>l2.bridge = true</code> on each bridge. Auto mode then selects TAP.</p>
       <p class="small">On Linux, TSO and GRO can batch interface traffic. UDP GSO and sendmmsg batch QUIC sends. Eligible single DATAGRAM packets use zero-copy receive buffers.</p>
     </div>
