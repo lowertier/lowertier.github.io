@@ -246,11 +246,14 @@ ui-segmented-control-item[data-slot="segmented-control-item"][data-checked] {
 .home .scheme > h2 { margin-bottom: 8px; }
 .scheme > p { margin: 0 0 16px; color: var(--ink-2); max-width: 100ch; }
 ui-segmented-control.stages { width: 100%; margin-bottom: 12px; }
-.stages ui-segmented-control-item[data-slot] {
+.stages ui-segmented-control-item[data-slot="segmented-control-item"] {
   min-height: 38px; white-space: normal; text-align: center; line-height: 1.25;
   font-size: 14px; padding: 5px; transition: none;
 }
-.stages ui-segmented-control-item[data-checked] { color: var(--accent); }
+.stages ui-segmented-control-item[data-slot="segmented-control-item"][data-checked],
+.stages ui-segmented-control-item[data-slot="segmented-control-item"][data-checked]:hover {
+  color: var(--accent);
+}
 ui-segmented-control.stages .thumb[data-slot="segmented-control-indicator"] { transition: none; }
 .figures { display: grid; }
 [data-stage] { grid-area: 1 / 1; min-width: 0; }
@@ -277,14 +280,26 @@ ui-segmented-control.stages .thumb[data-slot="segmented-control-indicator"] { tr
   @keyframes show-figure { from { opacity: .65; } to { opacity: 1; } }
 }
 @media (max-width: 880px) {
-  ui-segmented-control.stages { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stages ui-segmented-control-item[data-slot] { min-height: 44px; font-size: 13px; }
+  ui-segmented-control.stages {
+    display: flex; overflow-x: auto; scrollbar-width: none;
+    scroll-snap-type: inline proximity; overscroll-behavior-x: contain;
+  }
+  ui-segmented-control.stages::-webkit-scrollbar { display: none; }
+  .stages ui-segmented-control-item[data-slot="segmented-control-item"] {
+    flex: none; white-space: nowrap; min-height: 40px; font-size: 13px;
+    padding: 0 12px; scroll-snap-align: start;
+  }
   .figure .wide { display: none; }
   .figure .compact { display: block; max-width: 460px; margin: 8px auto; }
   .compact text { font-size: 12px; }
   .compact .title { font-size: 14px; }
   .figure p { padding: 12px 14px 0; font-size: 14px; }
-  .observations > div { padding: 12px; font-size: 13px; }
+  .observations > div { padding: 12px 14px; font-size: 13px; }
+}
+@media (max-width: 520px) {
+  .observations { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .observations > div { grid-row: auto; grid-template-rows: auto auto; }
+  .observations > div + div { border-left: 0; border-top: 1px solid var(--edge); }
 }
 .setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 .setup-grid > div > p:first-child { margin-top: 0; color: var(--ink-2); }

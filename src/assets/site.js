@@ -91,6 +91,8 @@ if (stages) {
       if (panel.dataset.stage === value) panel.removeAttribute('hidden');
       else panel.setAttribute('hidden', 'until-found');
     }
+    const active = stages.querySelector(`ui-segmented-control-item[value="${value}"]`);
+    active?.scrollIntoView({ block: 'nearest', inline: 'center', container: 'nearest' });
   };
   stages.addEventListener('valuechange', (event) => show(event.detail.value));
   for (const panel of panels) {
