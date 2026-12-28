@@ -4,10 +4,12 @@ The universal SwiftUI app in `ios/` requires iOS or iPadOS 16 or later. The app 
 
 ## Connect a device
 
-1. Open **Network → Set Up Network**. Choose **Quick Setup** for a shared secret or **Import TOML** to paste a profile or choose a file up to 256 KiB.
-2. For Quick Setup, enter the network name, secret, a unique private IPv4 address with a prefix such as `10.44.0.2/24`, and a reachable peer or tracker URL. Peer schemes are `quic://`, `h2://` and `wss://`.
-3. Save the profile and turn on the network switch. Approve the system VPN configuration prompt. The extension validates the full configuration when starting. A saved profile alone does not establish connectivity.
-4. Tap either local address to copy it. Confirm connectivity to a known member before relying on the tunnel.
+1. On a connected machine, open **Machines → Add machine**, create a join code and choose **iPhone & iPad**. The code and desktop join commands contain private admission material.
+2. On the phone or tablet, open **Network → Set Up Network → Join** and choose **Paste from Clipboard**. A raw `lt1.` code, Linux or macOS installer command, Windows PowerShell block or installed CLI join command works. The app reads the code and optional `--ipv4` value without running any command.
+3. Review the network, admission method and counts of peers and trackers. The profile name is a local label. Choose an unused private IPv4 address with its prefix, such as `10.44.0.2/24`. If the command contains an address, it appears here for review.
+4. Save the profile, turn on the network switch and approve the system VPN configuration prompt. The packet tunnel validates the configuration and any signed credential when it starts. Saving a profile alone does not establish connectivity.
+
+**Manual** accepts a network name, shared secret, private IPv4 address and reachable peer or tracker URL. Peer schemes are `quic://`, `h2://` and `wss://`. **TOML** accepts pasted text or a UTF-8 configuration file up to 256 KiB.
 
 For a static IPv4 profile, leaving `address.ipv6` unset or choosing `"auto"` derives the same intra-mesh IPv6 ULA as the desktop core from the network and node identity. To disable it use `address.ipv6 = "off"`. Use a static IPv6 address with prefix to override it. The interface carries routed IP. Ethernet bridging requires a separate [TAP-capable node](ethernet.md).
 
@@ -95,6 +97,12 @@ Allowed methods are `GetNode`, `ListPeers`, `ListRoutes`, `ListPaths`, `GetStats
 The provider selects the instance ID and rejects other methods.
 Profile replacement requires a disconnected VPN.
 
+## Release archives
+
+[GitHub Releases](https://github.com/lowertier/lowerTier/releases) distributes the unsigned arm64 device build as `lowertier-ios-arm64-v<VERSION>.ipa`. Its SHA-256 digest appears in the same release’s `SHA256SUMS`. The archive is for iPhone and iPad running iOS or iPadOS 16 or later.
+
+A physical device requires a signing identity and profiles that authorize the VPN extension and shared entitlements. A personal Apple ID or a sideloading tool such as AltStore or SideStore alone cannot guarantee those capabilities. Xcode can sign a source build with an eligible development team. Carryseed can exercise the unsigned user interface separately from device VPN testing.
+
 ## Build and sign
 
 Use an Apple Silicon Mac with Xcode, XcodeGen, Rust and `protoc`. Install the Rust `aarch64-apple-ios` target for the repository toolchain. From the repository root run the following command.
@@ -103,7 +111,9 @@ Use an Apple Silicon Mac with Xcode, XcodeGen, Rust and `protoc`. Install the Ru
 script/ios/package-native.sh
 ```
 
-This builds the static core, generates the project from `ios/project.yml`, builds a Release device bundle without signing, checks the host and embedded extension, then validates a ZIP with `Payload/LowTier.app`. The default output directory is `benchmark-results/.work/ios-v0.0.6-shots/`. Pass a different output directory as the first argument if needed.
+This builds the static core, generates the project from `ios/project.yml`, builds a Release device bundle without signing, checks the host and embedded extension, then validates a ZIP with `Payload/LowTier.app`. The default output directory is `benchmark-results/.work/ios-v0.0.6-shots/`. The directory follows the root `VERSION`. For a release filename, use `script/ios/package-native.sh artifacts --versioned`. Both targets’ marketing versions must match `VERSION`.
+
+The **Native iOS release** workflow builds an artifact from the selected ref by default. With `publish_release` enabled, it builds the existing release tag with the current packaging checks, verifies the release assets, then updates the IPA and checksums. The regular core workflow includes the IPA alongside the six CLI artifacts.
 
 For a signed device build, run `python3 script/ios/build-core.py`, generate the project with `(cd ios && xcodegen generate)`, then open `ios/LowTier.xcodeproj`. Configure the same development team on both targets. Use registered identifiers and matching provisioning profiles for the host and its `.PacketTunnel` extension. Both targets require the packet tunnel capability, a shared App Group and a shared Keychain access group. Update `LOWTIER_BUNDLE_ID` in the project specification if needed. Rebuild the static archive after Rust changes.
 
