@@ -80,3 +80,20 @@ if (side) {
   sync();
   narrow.addEventListener('change', sync);
 }
+
+const stages = document.querySelector('ui-segmented-control.stages');
+if (stages) {
+  const panels = document.querySelectorAll('.figures [data-stage]');
+  const show = (value) => {
+    if (!value) return;
+    if (stages.value !== value) stages.value = value;
+    for (const panel of panels) {
+      if (panel.dataset.stage === value) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', 'until-found');
+    }
+  };
+  stages.addEventListener('valuechange', (event) => show(event.detail.value));
+  for (const panel of panels) {
+    panel.addEventListener('beforematch', () => show(panel.dataset.stage));
+  }
+}
