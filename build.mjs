@@ -225,3 +225,19 @@ writeFileSync(join(OUT, '.nojekyll'), '');
 writeFileSync(join(OUT, '404.html'), shell({ title: 'Not found · lowertier', description: 'Page not found.', base: '/', current: '', bodyClass: 'doc',
   body: '<main id="main" class="prose lost"><h1>Not here</h1><p>That page does not exist. Try the <a href="/docs/">documentation</a>.</p></main>' }));
 console.log(`built ${walk(CONTENT).length} docs pages into _site/`);
+
+// PEP 503 pages are plain HTML, independent of the documentation shell.
+const wheels = Object.entries(JSON.parse(readFileSync(join(ROOT, 'wheels.json'), 'utf8')));
+if (!wheels.length) throw new Error('Empty Python index');
+const links = wheels.map(([name, sha]) => {
+  const match = /^lowertier-(\d+\.\d+\.\d+)-py3-none-[a-z0-9_.]+\.whl$/.exec(name);
+  if (!match || !/^[a-f0-9]{64}$/.test(sha)) throw new Error(`Invalid wheel entry: ${name}`);
+  const url = `${REPO}/releases/download/v${match[1]}/${name}#sha256=${sha}`;
+  return `<a href="${url}" data-requires-python="&gt;=3.9">${name}</a><br>`;
+});
+const simple = join(OUT, 'simple');
+mkdirSync(join(simple, 'lowertier'), { recursive: true });
+writeFileSync(join(simple, 'index.html'),
+  '<!doctype html><title>Simple index</title>\n<a href="lowertier/">lowertier</a>\n');
+writeFileSync(join(simple, 'lowertier', 'index.html'),
+  `<!doctype html><title>LowerTier wheels</title>\n${links.join('\n')}\n`);

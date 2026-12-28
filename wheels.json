@@ -1,0 +1,8 @@
+{
+  "lowertier-0.0.6-py3-none-macosx_10_12_x86_64.whl": "dba6121d8001070b3366f07bef653e97a7b7ffd2e49b4f0d5001e70817cef56f",
+  "lowertier-0.0.6-py3-none-macosx_11_0_arm64.whl": "641f9dd1da4f6c6e5deb262d8beb52744e145b0ceaee14ca7f4abb22cfab80e4",
+  "lowertier-0.0.6-py3-none-manylinux_2_17_aarch64.musllinux_1_1_aarch64.whl": "c68f6aab19002cd554dda26617305d3baa9172328a97188a7fe2c26034c43793",
+  "lowertier-0.0.6-py3-none-manylinux_2_17_x86_64.musllinux_1_1_x86_64.whl": "6025c1b2894dbfb62be4cc2faf05fec483b0c42da44fc01241079e1c033e44c7",
+  "lowertier-0.0.6-py3-none-win_amd64.whl": "c41d71020a485f5f737d92eeded3815cf17ebcab1c5da1e6a4e411a6a2f09a18",
+  "lowertier-0.0.6-py3-none-win_arm64.whl": "9f83dce2496c45fe91b8fbddc909bb3f5f1a7a5a1c4e3fdcb7702f6daf41200a"
+}

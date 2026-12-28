@@ -3,6 +3,8 @@ name: Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: python3 scripts/sync-wheels.py
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

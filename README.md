@@ -19,3 +19,12 @@ The site uses system fonts and requires no font downloads.
 The Auto, Light, and Night themes use the control page colors.
 Auto follows the system setting.
 The browser saves an explicit theme choice for all pages.
+
+## Python index
+
+`node build.mjs` builds `/simple/` offline from `wheels.json`. Each link points to
+a GitHub Release wheel and includes its SHA-256 digest. Push, daily and manual Pages
+runs also discover stable releases before building. These runs have read-only
+repository access. To persist new entries for offline builds,
+run `python3 scripts/sync-wheels.py` and commit the updated manifest.
+Existing entries are retained and changed digests stop the sync.
