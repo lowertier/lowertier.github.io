@@ -1,11 +1,25 @@
 """Merge public stable release wheels into the offline Pages build input."""
 import json
+import os
 import re
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 manifest = Path(__file__).resolve().parents[1] / "wheels.json"
 api = "https://api.github.com/repos/lowertier/lowerTier/releases"
+
+
+def fetch_page(page):
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "lowertier-site-sync",
+    }
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = Request(f"{api}?per_page=100&page={page}", headers=headers)
+    with urlopen(req, timeout=30) as response:
+        return json.load(response)
 
 
 def merge(index, release):
@@ -28,8 +42,7 @@ if __name__ == "__main__":
     index = json.loads(manifest.read_text())
     page = 1
     while True:
-        with urlopen(f"{api}?per_page=100&page={page}", timeout=30) as response:
-            releases = json.load(response)
+        releases = fetch_page(page)
         for release in releases:
             merge(index, release)
         if len(releases) < 100:
